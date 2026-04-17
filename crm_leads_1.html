@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRM Leads</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:#F5F5F3;color:#1a1a1a;font-size:14px}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid #ccc;border-radius:8px;background:#fff;color:#1a1a1a;font-size:13px;font-family:inherit}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#185FA5}
+button{cursor:pointer;font-family:inherit;border-radius:8px;border:1px solid #ccc;background:#fff;color:#1a1a1a;padding:7px 13px;font-size:12px;transition:background 0.15s}
+button:hover{background:#f0f0f0}
+button.primary{background:#185FA5;color:#E6F1FB;border-color:#185FA5}
+button.primary:hover{background:#0C447C}
+button.danger{background:#A32D2D;color:#FCEBEB;border-color:#A32D2D}
+button.danger:hover{background:#791F1F}
+button.warning{background:#854F0B;color:#FAEEDA;border-color:#854F0B}
+button.warning:hover{background:#633806}
+button.success{background:#3B6D11;color:#EAF3DE;border-color:#3B6D11}
+button.sm{padding:4px 9px;font-size:11px}
+button:disabled{opacity:0.4;cursor:not-allowed}
+.card{background:#fff;border:1px solid #e5e5e5;border-radius:12px;padding:1rem 1.25rem;margin-bottom:12px}
+.badge{display:inline-block;padding:2px 7px;border-radius:8px;font-size:11px;font-weight:500}
+.b-blue{background:#E6F1FB;color:#0C447C}
+.b-green{background:#EAF3DE;color:#27500A}
+.b-amber{background:#FAEEDA;color:#633806}
+.b-red{background:#FCEBEB;color:#791F1F}
+.b-gray{background:#F1EFE8;color:#444441}
+.b-purple{background:#EEEDFE;color:#3C3489}
+.b-teal{background:#E1F5EE;color:#085041}
+.b-coral{background:#FAECE7;color:#712B13}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;padding:7px 9px;background:#f8f8f6;color:#666;font-weight:500;font-size:11px;border-bottom:1px solid #e5e5e5}
+td{padding:7px 9px;border-bottom:1px solid #f0f0f0;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fafafa}
+.metric{background:#f8f8f6;border-radius:8px;padding:12px;text-align:center}
+.metric .val{font-size:26px;font-weight:500;line-height:1.2}
+.metric .lbl{font-size:11px;color:#888;margin-top:3px}
+.nav{display:flex;gap:3px;flex-wrap:wrap;margin-bottom:14px}
+.nav button{font-size:12px;padding:6px 12px}
+.nav button.active{background:#185FA5;color:#E6F1FB;border-color:#185FA5}
+.topbar{background:#fff;border-bottom:1px solid #e5e5e5;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.topbar .logo{font-weight:600;font-size:15px;color:#185FA5}
+.topbar .uinfo{font-size:12px;color:#666;display:flex;align-items:center;gap:8px}
+.wrap{padding:16px;max-width:1200px;margin:0 auto}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.g4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px}
+.fr{display:flex;flex-direction:row;gap:8px;align-items:center}
+.frow{margin-bottom:10px}
+.frow label{display:block;font-size:11px;color:#666;margin-bottom:3px;font-weight:500}
+.modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;z-index:200;padding:20px}
+.modal{background:#fff;border-radius:12px;padding:1.4rem;width:580px;max-width:100%;max-height:90vh;overflow-y:auto;border:1px solid #e5e5e5;box-shadow:0 8px 32px rgba(0,0,0,0.12)}
+.modal h3{font-size:16px;font-weight:600;margin-bottom:14px;color:#1a1a1a}
+.stitle{font-size:12px;font-weight:600;color:#888;margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid #f0f0f0;text-transform:uppercase;letter-spacing:0.5px}
+.upload-zone{border:2px dashed #ccc;border-radius:12px;padding:28px;text-align:center;cursor:pointer;background:#fafafa;transition:border-color 0.2s}
+.upload-zone:hover{border-color:#185FA5;background:#EEF5FB}
+.alert{padding:10px 14px;border-radius:8px;font-size:12px;margin-bottom:10px;line-height:1.5}
+.alert-info{background:#E6F1FB;color:#0C447C;border:1px solid #B5D4F4}
+.alert-warn{background:#FAEEDA;color:#633806;border:1px solid #FAC775}
+.alert-ok{background:#EAF3DE;color:#27500A;border:1px solid #C0DD97}
+.alert-err{background:#FCEBEB;color:#791F1F;border:1px solid #F7C1C1}
+.scroll-x{overflow-x:auto}
+.hist-item{font-size:11px;padding:4px 0;border-bottom:1px solid #f0f0f0;display:flex;gap:8px}
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#EEF5FB 0%,#F5F5F3 100%)}
+.login-box{width:340px}
+.login-box .logo-big{text-align:center;margin-bottom:24px}
+.login-box .logo-big div:first-child{font-size:28px;font-weight:700;color:#185FA5}
+.login-box .logo-big div:last-child{font-size:13px;color:#888;margin-top:4px}
+@media(max-width:600px){.g2,.g3,.g4{grid-template-columns:1fr}.modal{padding:1rem}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+// ── PERSISTÊNCIA ──────────────────────────────────────────────
+const STORE_KEY = "crm_leads_db";
+
+function defaultDB(){
+  return {
+    users:[
+      {id:1,name:"Admin",email:"admin@empresa.com",pass:"admin123",role:"admin",active:true,lastSeen:null},
+      {id:2,name:"Gerente",email:"gerente@empresa.com",pass:"ger123",role:"gerente",active:true,lastSeen:null},
+      {id:3,name:"Vendedor 1",email:"vend1@empresa.com",pass:"vend123",role:"vendedor",active:true,lastSeen:null},
+      {id:4,name:"Vendedor 2",email:"vend2@empresa.com",pass:"vend456",role:"vendedor",active:true,lastSeen:null},
+    ],
+    cityMap:[
+      {cidade:"Maringá",vendedorId:3},
+      {cidade:"Umuarama",vendedorId:3},
+      {cidade:"Londrina",vendedorId:4},
+      {cidade:"Cascavel",vendedorId:4},
+    ],
+    leads:[
+      {id:1,razao:"Supermercado Exemplo Ltda",fantasia:"Super Exemplo",cnpj:"12.345.678/0001-90",cidade:"Maringá",telefone:"(44)99999-1111",assignedTo:3,status:"novo",createdAt:"2025-04-01",visitDate:null,firstSaleDate:null,noSaleReason:null,notes:"",cadastrado:false,ruptura:false,history:[]},
+      {id:2,razao:"Padaria Modelo ME",fantasia:"Padaria Modelo",cnpj:"98.765.432/0001-11",cidade:"Londrina",telefone:"(43)98888-2222",assignedTo:4,status:"visitado",createdAt:"2025-04-02",visitDate:"2025-04-10",firstSaleDate:null,noSaleReason:null,notes:"Demonstrou interesse",cadastrado:false,ruptura:false,history:[{date:"2025-04-10",action:"Visita realizada",user:"Vendedor 2"}]},
+      {id:3,razao:"Distribuidora Norte PR",fantasia:"Dist. Norte PR",cnpj:"55.444.333/0001-22",cidade:"Cascavel",telefone:"(45)97777-3333",assignedTo:4,status:"vendeu",createdAt:"2025-04-04",visitDate:"2025-04-07",firstSaleDate:"2025-04-12",noSaleReason:null,notes:"Pedido fechado",cadastrado:true,ruptura:false,history:[{date:"2025-04-07",action:"Visita realizada",user:"Vendedor 2"},{date:"2025-04-12",action:"1ª venda registrada",user:"Vendedor 2"},{date:"2025-04-12",action:"Cadastro confirmado",user:"Vendedor 2"}]},
+    ],
+    activities:[
+      {userId:1,action:"Sistema iniciado",time:NOW()}
+    ],
+    nextLeadId:4,
+    nextUserId:5
+  };
+}
+
+function loadDB(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  return defaultDB();
+}
+
+function saveDB(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }catch(e){}
+}
+
+function resetDB(){
+  if(!confirm("Tem certeza? Todos os dados serão apagados e o sistema voltará ao estado inicial.")) return;
+  localStorage.removeItem(STORE_KEY);
+  location.reload();
+}
+
+// ── UTILS ─────────────────────────────────────────────────────
+function TODAY(){ return new Date().toISOString().split("T")[0]; }
+function NOW(){
+  const d=new Date(), p=n=>String(n).padStart(2,"0");
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function logAct(uid,action){
+  DB.activities.unshift({userId:uid,action,time:NOW()});
+  if(DB.activities.length>200) DB.activities = DB.activities.slice(0,200);
+  const u=DB.users.find(u=>u.id===uid);
+  if(u) u.lastSeen=NOW();
+  saveDB();
+}
+
+// ── STATE ─────────────────────────────────────────────────────
+let DB = loadDB();
+let session=null, view="dashboard", editLead=null, editUser=null;
+let modalOpen=false, modalHTML="";
+
+// ── RENDER ────────────────────────────────────────────────────
+function render(){
+  document.getElementById("app").innerHTML = session ? renderApp() : renderLogin();
+  if(modalOpen) document.getElementById("app").insertAdjacentHTML("beforeend", renderModal());
+}
+
+function renderLogin(){
+  return `<div class="login-wrap">
+  <div class="login-box">
+    <div class="logo-big">
+      <div>CRM Leads</div>
+      <div>Gestão de leads e vendedores</div>
+    </div>
+    <div class="card">
+      <div class="frow"><label>E-mail</label><input id="le" type="email" placeholder="seu@email.com" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <div class="frow"><label>Senha</label><input id="lp" type="password" placeholder="••••••" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <div id="lerr" style="color:#A32D2D;font-size:12px;margin-bottom:10px;display:none">E-mail ou senha inválidos</div>
+      <button class="primary" style="width:100%;padding:10px" onclick="doLogin()">Entrar</button>
+      <div style="margin-top:12px;padding-top:12px;border-top:1px solid #f0f0f0;font-size:11px;color:#888">
+        <b>Contas padrão:</b><br>
+        admin@empresa.com / admin123<br>
+        gerente@empresa.com / ger123<br>
+        vend1@empresa.com / vend123
+      </div>
+    </div>
+  </div>
+</div>`;
+}
+
+function navFor(role){
+  if(role==="admin") return [["dashboard","Painel"],["leads","Leads"],["disponiveis","Disponíveis"],["upload","Upload lote"],["cidades","Cidades"],["usuarios","Usuários"],["atividade","Atividade"]];
+  if(role==="gerente") return [["dashboard","Painel"],["leads","Leads"],["disponiveis","Disponíveis"],["atividade","Atividade"]];
+  return [["dashboard","Meus Leads"],["leads","Leads"]];
+}
+
+function renderApp(){
+  const nav=navFor(session.role).map(([v,l])=>`<button class="${view===v?"active":""}" onclick="setView('${v}')">${l}</button>`).join("");
+  const rb=session.role==="admin"?"b-red":session.role==="gerente"?"b-purple":"b-blue";
+  const disp=DB.leads.filter(l=>!l.assignedTo||l.ruptura).length;
+  const dispBadge=disp>0&&(session.role==="admin"||session.role==="gerente")?`<span class="badge b-amber" style="margin-left:6px">${disp}</span>`:"";
+  return `
+  <div class="topbar">
+    <div class="logo">CRM Leads</div>
+    <div class="uinfo">
+      ${session.role==="admin"?`<button class="sm" onclick="resetDB()" style="color:#A32D2D;border-color:#A32D2D">Reset dados</button>`:""}
+      <span class="badge ${rb}">${session.role}</span>
+      <span>${session.name}</span>
+      <button class="sm" onclick="doLogout()">Sair</button>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="nav">${nav}${dispBadge}</div>
+    <div id="vc">${renderView()}</div>
+  </div>`;
+}
+
+function renderView(){
+  if(view==="dashboard") return renderDash();
+  if(view==="leads") return renderLeads();
+  if(view==="disponiveis") return renderDisponiveis();
+  if(view==="upload") return renderUpload();
+  if(view==="cidades") return renderCidades();
+  if(view==="usuarios") return renderUsuarios();
+  if(view==="atividade") return renderAtividade();
+  return "";
+}
+
+// ── STATUS BADGE ──────────────────────────────────────────────
+function sbadge(s){
+  const m={novo:"b-blue",visitado:"b-amber",vendeu:"b-green",nao_vendeu:"b-red",disponivel:"b-gray",ruptura:"b-coral"};
+  const l={novo:"Novo",visitado:"Visitado",vendeu:"Vendeu",nao_vendeu:"Não vendeu",disponivel:"Disponível",ruptura:"Ruptura"};
+  return `<span class="badge ${m[s]||"b-gray"}">${l[s]||s}</span>`;
+}
+
+// ── DASHBOARD ─────────────────────────────────────────────────
+function renderDash(){
+  const mine=session.role==="vendedor"?DB.leads.filter(l=>l.assignedTo===session.id&&!l.ruptura):DB.leads.filter(l=>!l.ruptura);
+  const disp=DB.leads.filter(l=>!l.assignedTo||l.ruptura);
+  const total=mine.length,novos=mine.filter(l=>l.status==="novo").length;
+  const vendeu=mine.filter(l=>l.status==="vendeu").length,naoV=mine.filter(l=>l.status==="nao_vendeu").length;
+  const cad=mine.filter(l=>l.cadastrado).length;
+  const taxa=total>0?Math.round((vendeu/total)*100):0;
+
+  let extra="";
+  if(session.role!=="vendedor"){
+    const vends=DB.users.filter(u=>u.role==="vendedor");
+    const rows=vends.map(v=>{
+      const vl=DB.leads.filter(l=>l.assignedTo===v.id&&!l.ruptura);
+      const cidades=DB.cityMap.filter(c=>c.vendedorId===v.id).map(c=>`<span class="badge b-gray">${c.cidade}</span>`).join(" ")||"<span style='color:#aaa'>Nenhuma</span>";
+      return `<tr>
+        <td style="font-weight:500">${v.name}</td>
+        <td>${cidades}</td>
+        <td><span class="badge b-blue">${vl.length}</span></td>
+        <td><span class="badge b-green">${vl.filter(l=>l.status==="vendeu").length}</span></td>
+        <td><span class="badge b-teal">${vl.filter(l=>l.cadastrado).length}</span></td>
+        <td><span class="badge b-red">${vl.filter(l=>l.status==="nao_vendeu").length}</span></td>
+        <td style="font-size:11px;color:#888">${v.lastSeen||"Nunca acessou"}</td>
+      </tr>`;
+    }).join("");
+    extra=`<div class="card">
+      <div class="stitle">Desempenho por vendedor</div>
+      <div class="scroll-x"><table><thead><tr><th>Vendedor</th><th>Cidades</th><th>Leads</th><th>Vendas</th><th>Cadastros</th><th>Não vendeu</th><th>Último acesso</th></tr></thead><tbody>${rows}</tbody></table></div>
+    </div>`;
+  }
+
+  const dispAlert=disp.length>0&&session.role!=="vendedor"?`<div class="alert alert-warn" style="cursor:pointer" onclick="setView('disponiveis')">
+    <b>${disp.length} lead(s) aguardando redistribuição</b> — clique para ver e atribuir
+  </div>`:"";
+
+  return `${dispAlert}
+  <div class="g4" style="margin-bottom:12px">
+    <div class="metric"><div class="val">${total}</div><div class="lbl">Total leads</div></div>
+    <div class="metric"><div class="val" style="color:#185FA5">${novos}</div><div class="lbl">Novos</div></div>
+    <div class="metric"><div class="val" style="color:#3B6D11">${vendeu}</div><div class="lbl">Vendas</div></div>
+    <div class="metric"><div class="val" style="color:#085041">${cad}</div><div class="lbl">Cadastrados</div></div>
+  </div>
+  <div class="g2" style="margin-bottom:12px">
+    <div class="metric"><div class="val" style="color:#A32D2D">${naoV}</div><div class="lbl">Não vendeu</div></div>
+    <div class="metric"><div class="val" style="color:#185FA5">${taxa}%</div><div class="lbl">Taxa de conversão</div></div>
+  </div>
+  ${extra}`;
+}
+
+// ── LEADS ─────────────────────────────────────────────────────
+function renderLeads(){
+  const leads=session.role==="vendedor"
+    ?DB.leads.filter(l=>l.assignedTo===session.id&&!l.ruptura)
+    :DB.leads.filter(l=>!l.ruptura);
+  const addBtn=session.role==="admin"?`<button class="primary" onclick="openNewLead()">+ Novo lead</button>`:"";
+
+  const rows=leads.map(l=>{
+    const v=DB.users.find(u=>u.id===l.assignedTo);
+    let btns=`<button class="sm" onclick="openEditLead(${l.id})">Ver/Editar</button> `;
+    if(session.role==="vendedor"&&l.cadastrado)
+      btns+=`<button class="sm danger" onclick="confirmRemove(${l.id})">Remover</button>`;
+    if((session.role==="admin"||session.role==="gerente")&&(l.status==="vendeu"||l.cadastrado))
+      btns+=`<button class="sm warning" onclick="confirmRuptura(${l.id})">Ruptura</button>`;
+    return `<tr>
+      <td><div style="font-weight:500">${l.fantasia}</div><div style="font-size:11px;color:#888">${l.razao}</div></td>
+      <td style="font-size:11px">${l.cnpj||"-"}</td>
+      <td>${l.cidade}</td>
+      <td style="font-size:11px">${l.telefone||"-"}</td>
+      <td>${sbadge(l.status)}</td>
+      <td>${l.cadastrado?`<span class="badge b-teal">Sim</span>`:`<span class="badge b-gray">Não</span>`}</td>
+      <td style="font-size:11px;color:#666">${v?v.name:"-"}</td>
+      <td style="white-space:nowrap">${btns}</td>
+    </tr>`;
+  }).join("")||`<tr><td colspan="8" style="text-align:center;color:#aaa;padding:20px">Nenhum lead encontrado</td></tr>`;
+
+  return `<div class="card">
+    <div class="fr" style="justify-content:space-between;margin-bottom:12px">
+      <div class="stitle" style="margin:0">Leads ativos (${leads.length})</div>
+      ${addBtn}
+    </div>
+    <div class="scroll-x"><table><thead><tr><th>Empresa</th><th>CNPJ</th><th>Cidade</th><th>Telefone</th><th>Status</th><th>Cadastrado</th><th>Vendedor</th><th>Ações</th></tr></thead><tbody>${rows}</tbody></table></div>
+  </div>`;
+}
+
+// ── DISPONÍVEIS ───────────────────────────────────────────────
+function renderDisponiveis(){
+  const disp=DB.leads.filter(l=>!l.assignedTo||l.ruptura);
+  if(disp.length===0) return `<div class="card"><div class="alert alert-ok">Nenhum lead disponível. Todos estão atribuídos a vendedores.</div></div>`;
+  const vends=DB.users.filter(u=>u.role==="vendedor"&&u.active);
+  const rows=disp.map(l=>{
+    const opts=vends.map(v=>`<option value="${v.id}">${v.name}</option>`).join("");
+    const motivo=l.ruptura?`<span class="badge b-coral">Ruptura</span>`:`<span class="badge b-gray">Sem mapeamento</span>`;
+    const cm=DB.cityMap.find(c=>c.cidade.toLowerCase()===l.cidade.toLowerCase());
+    const autoV=cm?DB.users.find(u=>u.id===cm.vendedorId):null;
+    return `<tr>
+      <td><div style="font-weight:500">${l.fantasia}</div><div style="font-size:11px;color:#888">${l.razao}</div></td>
+      <td>${l.cidade}</td>
+      <td>${motivo}</td>
+      <td style="font-size:11px;color:#185FA5">${autoV?`Sugerido: ${autoV.name}`:"-"}</td>
+      <td>
+        <div class="fr">
+          <select id="disp-v-${l.id}" style="width:150px">${opts}</select>
+          <button class="sm primary" onclick="atribuirLead(${l.id})">Atribuir</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join("");
+  return `<div class="card">
+    <div class="stitle">Leads disponíveis para redistribuição (${disp.length})</div>
+    <div class="scroll-x"><table><thead><tr><th>Empresa</th><th>Cidade</th><th>Motivo</th><th>Sugestão</th><th>Atribuir para</th></tr></thead><tbody>${rows}</tbody></table></div>
+  </div>`;
+}
+
+// ── UPLOAD ────────────────────────────────────────────────────
+function renderUpload(){
+  return `<div class="card">
+    <div class="stitle">Upload de leads em lote</div>
+    <div class="alert alert-info">
+      O arquivo deve ter as colunas: <b>razao_social</b> (ou razao), <b>fantasia</b>, <b>cnpj</b>, <b>cidade</b>, <b>telefone</b><br>
+      Formatos aceitos: <b>.xlsx</b> (Excel) ou <b>.csv</b>. A distribuição por cidade é automática conforme o mapeamento.
+    </div>
+    <div class="upload-zone" onclick="document.getElementById('file-inp').click()">
+      <div style="font-size:32px;margin-bottom:8px">📂</div>
+      <div style="font-size:14px;font-weight:500;color:#555">Clique para selecionar arquivo</div>
+      <div style="font-size:12px;color:#aaa;margin-top:4px">Suporta .xlsx e .csv</div>
+      <input type="file" id="file-inp" accept=".xlsx,.csv" style="display:none" onchange="handleFile(event)">
+    </div>
+    <div style="margin-top:10px;font-size:12px;color:#888">
+      <b>Dica:</b> Baixe um modelo de planilha para preenchimento:
+      <button class="sm primary" onclick="downloadModelo()" style="margin-left:6px">Baixar modelo .xlsx</button>
+    </div>
+    <div id="upload-preview"></div>
+  </div>`;
+}
+
+function downloadModelo(){
+  const ws=XLSX.utils.aoa_to_sheet([
+    ["razao_social","fantasia","cnpj","cidade","telefone"],
+    ["Empresa Exemplo Ltda","Empresa Exemplo","12.345.678/0001-90","Maringá","(44)99999-0000"],
+    ["Outra Empresa ME","Outra Empresa","98.765.432/0001-11","Londrina","(43)98888-1111"],
+  ]);
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,"Leads");
+  XLSX.writeFile(wb,"modelo_leads.xlsx");
+}
+
+function handleFile(e){
+  const file=e.target.files[0];
+  if(!file) return;
+  const reader=new FileReader();
+  const isCsv=file.name.toLowerCase().endsWith(".csv");
+  reader.onload=evt=>{
+    let rows=[];
+    if(isCsv){
+      const lines=evt.target.result.split("\n").filter(l=>l.trim());
+      const sep=lines[0].includes(";")?";":",";
+      const headers=lines[0].split(sep).map(h=>h.trim().toLowerCase().replace(/\s+/g,"_").replace(/[^a-z_]/g,""));
+      for(let i=1;i<lines.length;i++){
+        const vals=lines[i].split(sep);
+        const obj={};
+        headers.forEach((h,j)=>obj[h]=(vals[j]||"").trim().replace(/^"|"$/g,""));
+        rows.push(obj);
+      }
+    } else {
+      const wb=XLSX.read(evt.target.result,{type:"binary"});
+      const ws=wb.Sheets[wb.SheetNames[0]];
+      rows=XLSX.utils.sheet_to_json(ws);
+      rows=rows.map(r=>{
+        const n={};
+        Object.keys(r).forEach(k=>n[k.trim().toLowerCase().replace(/\s+/g,"_").replace(/[^a-z_]/g,"")]=String(r[k]||"").trim());
+        return n;
+      });
+    }
+    previewUpload(rows, file.name);
+  };
+  if(isCsv) reader.readAsText(file,"UTF-8");
+  else reader.readAsBinaryString(file);
+}
+
+function previewUpload(rows, filename){
+  const km={
+    razao:["razao_social","razão_social","razao","empresa","nome","nome_empresa"],
+    fantasia:["fantasia","nome_fantasia","nomefantasia"],
+    cnpj:["cnpj"],
+    cidade:["cidade","municipio","município","city"],
+    telefone:["telefone","fone","tel","phone","celular"]
+  };
+  function fv(row,keys){for(const k of keys){if(row[k]!==undefined&&row[k]!=="")return String(row[k]);}return "";}
+
+  const parsed=rows.filter(r=>Object.values(r).some(v=>v)).map(r=>({
+    razao:fv(r,km.razao),fantasia:fv(r,km.fantasia)||fv(r,km.razao),
+    cnpj:fv(r,km.cnpj),cidade:fv(r,km.cidade),telefone:fv(r,km.telefone),
+  })).filter(r=>r.razao||r.fantasia);
+
+  if(parsed.length===0){
+    document.getElementById("upload-preview").innerHTML=`<div class="alert alert-err" style="margin-top:12px">Nenhum lead encontrado. Verifique se o arquivo possui as colunas corretas.</div>`;
+    return;
+  }
+
+  const semMapa=parsed.filter(r=>!DB.cityMap.find(c=>c.cidade.toLowerCase()===r.cidade.toLowerCase().trim()));
+  const tableRows=parsed.slice(0,20).map(r=>{
+    const cm=DB.cityMap.find(c=>c.cidade.toLowerCase()===r.cidade.toLowerCase().trim());
+    const v=cm?DB.users.find(u=>u.id===cm.vendedorId):null;
+    return `<tr>
+      <td>${r.razao}</td><td>${r.fantasia}</td>
+      <td style="font-size:11px">${r.cnpj||"-"}</td>
+      <td>${r.cidade}</td>
+      <td style="font-size:11px">${r.telefone||"-"}</td>
+      <td>${v?`<span class="badge b-blue">${v.name}</span>`:`<span class="badge b-red">Sem mapeamento</span>`}</td>
+    </tr>`;
+  }).join("");
+
+  const warn=semMapa.length>0
+    ?`<div class="alert alert-warn">${semMapa.length} lead(s) com cidade sem mapeamento. Eles irão para "Disponíveis" para atribuição manual.</div>`
+    :`<div class="alert alert-ok">Todos os leads têm cidade mapeada!</div>`;
+
+  document.getElementById("upload-preview").innerHTML=`
+    <div style="margin-top:14px">
+      <div class="stitle">${parsed.length} leads encontrados em "${filename}"${parsed.length>20?" (mostrando primeiros 20)":""}</div>
+      ${warn}
+      <div class="scroll-x"><table><thead><tr><th>Razão Social</th><th>Fantasia</th><th>CNPJ</th><th>Cidade</th><th>Telefone</th><th>Vendedor</th></tr></thead><tbody>${tableRows}</tbody></table></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
+        <button onclick="document.getElementById('upload-preview').innerHTML='';document.getElementById('file-inp').value=''">Cancelar</button>
+        <button class="primary" id="btn-importar" onclick="confirmarUpload(${JSON.stringify(parsed).replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/'/g,"&#39;")})">Importar ${parsed.length} leads</button>
+      </div>
+    </div>`;
+}
+
+function confirmarUpload(parsed){
+  let dist=0,disp=0;
+  parsed.forEach(r=>{
+    const cm=DB.cityMap.find(c=>c.cidade.toLowerCase()===r.cidade.toLowerCase().trim());
+    DB.leads.push({
+      id:DB.nextLeadId++,
+      razao:r.razao||"",fantasia:r.fantasia||r.razao||"",
+      cnpj:r.cnpj||"",cidade:r.cidade||"",telefone:r.telefone||"",
+      assignedTo:cm?cm.vendedorId:null,
+      status:"novo",createdAt:TODAY(),
+      visitDate:null,firstSaleDate:null,noSaleReason:null,notes:"",
+      cadastrado:false,ruptura:false,history:[]
+    });
+    if(cm) dist++; else disp++;
+  });
+  logAct(session.id,`Upload lote: ${parsed.length} leads (${dist} distribuídos, ${disp} disponíveis)`);
+  document.getElementById("upload-preview").innerHTML=`
+    <div class="alert alert-ok" style="margin-top:12px">
+      <b>${parsed.length} leads importados com sucesso!</b><br>
+      ${dist} distribuídos automaticamente por cidade | ${disp} em "Disponíveis" para atribuição manual.
+    </div>`;
+  saveDB();
+}
+
+// ── CIDADES ───────────────────────────────────────────────────
+function renderCidades(){
+  const vends=DB.users.filter(u=>u.role==="vendedor"&&u.active);
+  const rows=DB.cityMap.map((c,i)=>{
+    const opts=vends.map(v=>`<option value="${v.id}" ${v.id===c.vendedorId?"selected":""}>${v.name}</option>`).join("");
+    return `<tr>
+      <td style="font-weight:500">${c.cidade}</td>
+      <td><select onchange="DB.cityMap[${i}].vendedorId=parseInt(this.value);saveDB();render()" style="width:180px">${opts}</select></td>
+      <td><button class="sm danger" onclick="if(confirm('Remover mapeamento de ${c.cidade}?')){DB.cityMap.splice(${i},1);saveDB();render()}">Remover</button></td>
+    </tr>`;
+  }).join("")||`<tr><td colspan="3" style="text-align:center;color:#aaa;padding:16px">Nenhuma cidade mapeada ainda</td></tr>`;
+
+  const vOpts=vends.map(v=>`<option value="${v.id}">${v.name}</option>`).join("");
+  return `<div class="card">
+    <div class="stitle">Mapeamento cidade → vendedor</div>
+    <div class="alert alert-info">Define qual vendedor recebe os leads de cada cidade no upload em lote. Os leads de cidades não mapeadas vão para "Disponíveis".</div>
+    <div class="scroll-x"><table><thead><tr><th>Cidade</th><th>Vendedor responsável</th><th>Ação</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div style="margin-top:14px;padding-top:12px;border-top:1px solid #f0f0f0">
+      <div class="stitle">Adicionar nova cidade</div>
+      <div class="fr">
+        <input id="nc" placeholder="Nome da cidade" style="max-width:200px">
+        <select id="nv" style="max-width:180px">${vOpts}</select>
+        <button class="primary" onclick="addCidade()">Adicionar</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function addCidade(){
+  const cidade=(document.getElementById("nc")?.value||"").trim();
+  const vid=parseInt(document.getElementById("nv")?.value);
+  if(!cidade){alert("Informe o nome da cidade");return;}
+  if(DB.cityMap.find(c=>c.cidade.toLowerCase()===cidade.toLowerCase())){alert("Cidade já mapeada");return;}
+  DB.cityMap.push({cidade,vendedorId:vid});
+  logAct(session.id,`Cidade mapeada: ${cidade}`);
+  render();
+}
+
+// ── USUÁRIOS ──────────────────────────────────────────────────
+function renderUsuarios(){
+  const rows=DB.users.map(u=>{
+    const rb=u.role==="admin"?"b-red":u.role==="gerente"?"b-purple":"b-blue";
+    return `<tr>
+      <td><div style="font-weight:500">${u.name}</div><div style="font-size:11px;color:#888">${u.email}</div></td>
+      <td><span class="badge ${rb}">${u.role}</span></td>
+      <td><span class="badge ${u.active?"b-green":"b-gray"}">${u.active?"Ativo":"Inativo"}</span></td>
+      <td style="font-size:11px;color:#888">${u.lastSeen||"Nunca acessou"}</td>
+      <td><button class="sm" onclick="openEditUser(${u.id})">Editar</button></td>
+    </tr>`;
+  }).join("");
+  return `<div class="card">
+    <div class="fr" style="justify-content:space-between;margin-bottom:12px">
+      <div class="stitle" style="margin:0">Usuários</div>
+      <button class="primary" onclick="openNewUser()">+ Novo usuário</button>
+    </div>
+    <table><thead><tr><th>Nome / E-mail</th><th>Perfil</th><th>Status</th><th>Último acesso</th><th>Ações</th></tr></thead><tbody>${rows}</tbody></table>
+  </div>`;
+}
+
+// ── ATIVIDADE ─────────────────────────────────────────────────
+function renderAtividade(){
+  const rows=DB.activities.slice(0,80).map(a=>{
+    const u=DB.users.find(u=>u.id===a.userId);
+    const rb=u?.role==="admin"?"b-red":u?.role==="gerente"?"b-purple":"b-blue";
+    return `<tr>
+      <td style="font-size:11px;color:#888;white-space:nowrap">${a.time}</td>
+      <td style="font-weight:500">${u?u.name:"-"}</td>
+      <td><span class="badge ${rb}">${u?.role||"-"}</span></td>
+      <td>${a.action}</td>
+    </tr>`;
+  }).join("");
+
+  const uRows=DB.users.map(u=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #f0f0f0">
+      <div class="fr">
+        <span style="font-weight:500">${u.name}</span>
+        <span class="badge ${u.role==="admin"?"b-red":u.role==="gerente"?"b-purple":"b-blue"}">${u.role}</span>
+      </div>
+      <div style="font-size:11px;color:#888">${u.lastSeen||"Nunca acessou"}</div>
+    </div>`).join("");
+
+  return `<div class="g2">
+    <div class="card">
+      <div class="stitle">Último acesso por usuário</div>
+      ${uRows}
+    </div>
+    <div class="card">
+      <div class="stitle">Log de atividades (últimas ${Math.min(DB.activities.length,80)})</div>
+      <div class="scroll-x"><table><thead><tr><th>Hora</th><th>Usuário</th><th>Perfil</th><th>Ação</th></tr></thead><tbody>${rows}</tbody></table></div>
+    </div>
+  </div>`;
+}
+
+// ── MODAL ─────────────────────────────────────────────────────
+function showModal(html){modalHTML=html;modalOpen=true;render();}
+function closeModal(){modalHTML="";modalOpen=false;editLead=null;editUser=null;render();}
+function renderModal(){
+  return `<div class="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal">${modalHTML}</div></div>`;
+}
+
+// ── NOVO LEAD ─────────────────────────────────────────────────
+function openNewLead(){
+  const vends=DB.users.filter(u=>u.role==="vendedor"&&u.active);
+  const opts=vends.map(v=>`<option value="${v.id}">${v.name} (${DB.leads.filter(l=>l.assignedTo===v.id).length} leads)</option>`).join("");
+  showModal(`<h3>Novo lead</h3>
+    <div class="g2">
+      <div class="frow"><label>Razão Social *</label><input id="m-razao" placeholder="Empresa Ltda"></div>
+      <div class="frow"><label>Nome Fantasia *</label><input id="m-fantasia" placeholder="Nome Fantasia"></div>
+    </div>
+    <div class="g2">
+      <div class="frow"><label>CNPJ</label><input id="m-cnpj" placeholder="00.000.000/0001-00"></div>
+      <div class="frow"><label>Cidade</label><input id="m-cidade" placeholder="Ex: Maringá" oninput="autoCidade()"></div>
+    </div>
+    <div class="g2">
+      <div class="frow"><label>Telefone</label><input id="m-tel" placeholder="(44) 99999-0000"></div>
+      <div class="frow"><label>Vendedor</label><select id="m-vend">${opts}</select></div>
+    </div>
+    <div id="cidade-hint" style="font-size:11px;color:#185FA5;margin-bottom:8px;min-height:16px"></div>
+    <div class="fr" style="justify-content:flex-end">
+      <button onclick="closeModal()">Cancelar</button>
+      <button class="primary" onclick="saveLead()">Cadastrar lead</button>
+    </div>`);
+}
+
+function autoCidade(){
+  const cidade=(document.getElementById("m-cidade")?.value||"").trim();
+  const cm=DB.cityMap.find(c=>c.cidade.toLowerCase()===cidade.toLowerCase());
+  const hint=document.getElementById("cidade-hint");
+  if(!hint) return;
+  if(cm){
+    const v=DB.users.find(u=>u.id===cm.vendedorId);
+    hint.textContent=v?`Cidade mapeada — atribuição automática para ${v.name}`:"";
+    const sel=document.getElementById("m-vend");
+    if(sel) sel.value=cm.vendedorId;
+  } else {
+    hint.textContent=cidade?"Esta cidade não tem mapeamento. Atribuição manual.":"";
+    hint.style.color=cidade?"#854F0B":"#185FA5";
+  }
+}
+
+// ── EDITAR LEAD ───────────────────────────────────────────────
+function openEditLead(id){
+  editLead=DB.leads.find(l=>l.id===id);
+  const l=editLead, role=session.role;
+  const ro=role==="vendedor"?"readonly":"";
+  const vends=DB.users.filter(u=>u.role==="vendedor"&&u.active);
+  const vOpts=vends.map(v=>`<option value="${v.id}" ${v.id===l.assignedTo?"selected":""}>${v.name}</option>`).join("");
+  const statusOpts=["novo","visitado","vendeu","nao_vendeu"].map(s=>
+    `<option value="${s}" ${l.status===s?"selected":""}>${{novo:"Novo",visitado:"Visitado",vendeu:"Vendeu",nao_vendeu:"Não vendeu"}[s]}</option>`
+  ).join("");
+  const hist=l.history.map(h=>
+    `<div class="hist-item"><span style="color:#aaa;min-width:82px">${h.date}</span><span style="flex:1">${h.action}</span><span style="color:#aaa">${h.user}</span></div>`
+  ).join("")||`<div style="font-size:11px;color:#aaa">Sem registros ainda</div>`;
+
+  const cadSection=role==="vendedor"
+    ?(l.cadastrado
+      ?`<div class="alert alert-ok">Cadastro já confirmado neste lead.</div>`
+      :`<div class="frow" style="margin-top:4px"><label style="display:flex;align-items:center;gap:8px;font-size:13px"><input type="checkbox" id="m-cad" style="width:auto"> Confirmar cadastro realizado no sistema</label></div>`)
+    :(l.cadastrado?`<span class="badge b-teal">Cadastro confirmado</span>`:"");
+
+  const removBtn=role==="vendedor"&&l.cadastrado
+    ?`<button class="sm danger" onclick="closeModal();confirmRemove(${l.id})">Remover lead</button>`:"";
+  const rupBtn=(role==="admin"||role==="gerente")&&(l.status==="vendeu"||l.cadastrado)
+    ?`<button class="sm warning" onclick="closeModal();confirmRuptura(${l.id})">Declarar ruptura</button>`:"";
+
+  showModal(`<h3>${l.fantasia}</h3>
+    <div class="stitle">Dados da empresa</div>
+    <div class="g2">
+      <div class="frow"><label>Razão Social</label><input ${ro} id="m-razao" value="${l.razao}"></div>
+      <div class="frow"><label>Fantasia</label><input ${ro} id="m-fantasia" value="${l.fantasia}"></div>
+    </div>
+    <div class="g2">
+      <div class="frow"><label>CNPJ</label><input ${ro} id="m-cnpj" value="${l.cnpj||""}"></div>
+      <div class="frow"><label>Cidade</label><input ${ro} id="m-cidade" value="${l.cidade}"></div>
+    </div>
+    <div class="frow"><label>Telefone</label><input ${ro} id="m-tel" value="${l.telefone||""}"></div>
+    <div class="stitle" style="margin-top:12px">Acompanhamento</div>
+    <div class="g2">
+      <div class="frow"><label>Status</label><select id="m-status">${statusOpts}</select></div>
+      ${role!=="vendedor"?`<div class="frow"><label>Vendedor</label><select id="m-vend-edit">${vOpts}</select></div>`:`<div></div>`}
+    </div>
+    <div class="g2">
+      <div class="frow"><label>Data da visita</label><input type="date" id="m-visit" value="${l.visitDate||""}"></div>
+      <div class="frow"><label>Data da 1ª venda</label><input type="date" id="m-sale" value="${l.firstSaleDate||""}"></div>
+    </div>
+    <div class="g2">
+      <div class="frow"><label>Motivo de não venda</label><input id="m-noreason" value="${l.noSaleReason||""}" placeholder="Ex: Preço alto, sem interesse..."></div>
+      <div class="frow"><label>Observações</label><input id="m-notes" value="${l.notes||""}"></div>
+    </div>
+    ${cadSection}
+    <div class="stitle" style="margin-top:12px">Histórico do lead</div>
+    <div style="max-height:120px;overflow-y:auto;padding:4px 0">${hist}</div>
+    <div class="fr" style="justify-content:space-between;margin-top:14px;flex-wrap:wrap;gap:6px">
+      <div class="fr">${removBtn} ${rupBtn}</div>
+      <div class="fr">
+        <button onclick="closeModal()">Fechar</button>
+        <button class="primary" onclick="updateLead()">Salvar alterações</button>
+      </div>
+    </div>`);
+}
+
+// ── REMOVER / RUPTURA ─────────────────────────────────────────
+function confirmRemove(id){
+  const l=DB.leads.find(l=>l.id===id);
+  showModal(`<h3>Remover lead</h3>
+    <div class="alert alert-warn">Ao remover, o lead <b>${l?.fantasia}</b> voltará para "Disponíveis" para o admin redistribuir.</div>
+    <div class="frow"><label>Motivo da remoção *</label><input id="rem-reason" placeholder="Ex: Empresa fechou, cliente duplicado..."></div>
+    <div class="fr" style="justify-content:flex-end;margin-top:12px">
+      <button onclick="closeModal()">Cancelar</button>
+      <button class="danger" onclick="removeLead(${id})">Confirmar remoção</button>
+    </div>`);
+}
+
+function confirmRuptura(id){
+  const l=DB.leads.find(l=>l.id===id);
+  showModal(`<h3>Declarar ruptura</h3>
+    <div class="alert alert-warn"><b>${l?.fantasia}</b> será marcado como ruptura e voltará para "Disponíveis" para redistribuição manual.</div>
+    <div class="frow"><label>Motivo da ruptura *</label><input id="rup-reason" placeholder="Ex: Cliente parou de comprar, inadimplência..."></div>
+    <div class="fr" style="justify-content:flex-end;margin-top:12px">
+      <button onclick="closeModal()">Cancelar</button>
+      <button class="warning" onclick="declararRuptura(${id})">Confirmar ruptura</button>
+    </div>`);
+}
+
+function removeLead(id){
+  const l=DB.leads.find(l=>l.id===id);
+  const reason=(document.getElementById("rem-reason")?.value||"").trim()||"Sem motivo informado";
+  l.history.push({date:TODAY(),action:`Removido pelo vendedor. Motivo: ${reason}`,user:session.name});
+  l.assignedTo=null; l.status="disponivel"; l.ruptura=false;
+  logAct(session.id,`Lead "${l.fantasia}" removido. Motivo: ${reason}`);
+  closeModal(); render();
+}
+
+function declararRuptura(id){
+  const l=DB.leads.find(l=>l.id===id);
+  const reason=(document.getElementById("rup-reason")?.value||"").trim()||"Sem motivo informado";
+  l.ruptura=true; l.assignedTo=null; l.status="disponivel";
+  l.history.push({date:TODAY(),action:`Ruptura declarada. Motivo: ${reason}`,user:session.name});
+  logAct(session.id,`Ruptura: "${l.fantasia}". Motivo: ${reason}`);
+  closeModal(); render();
+}
+
+function atribuirLead(id){
+  const l=DB.leads.find(l=>l.id===id);
+  const vid=parseInt(document.getElementById(`disp-v-${id}`)?.value);
+  const v=DB.users.find(u=>u.id===vid);
+  l.assignedTo=vid; l.ruptura=false;
+  if(l.status==="disponivel"||l.status==="ruptura") l.status="novo";
+  l.history.push({date:TODAY(),action:`Atribuído a ${v?.name||"vendedor"}`,user:session.name});
+  logAct(session.id,`Lead "${l.fantasia}" atribuído a ${v?.name}`);
+  render();
+}
+
+// ── SALVAR / ATUALIZAR LEAD ───────────────────────────────────
+function saveLead(){
+  const razao=(document.getElementById("m-razao")?.value||"").trim();
+  const fantasia=(document.getElementById("m-fantasia")?.value||"").trim();
+  if(!razao||!fantasia){alert("Preencha Razão Social e Fantasia");return;}
+  const cidade=(document.getElementById("m-cidade")?.value||"").trim();
+  const vid=parseInt(document.getElementById("m-vend")?.value)||null;
+  DB.leads.push({
+    id:DB.nextLeadId++,razao,fantasia,
+    cnpj:document.getElementById("m-cnpj")?.value||"",
+    cidade,telefone:document.getElementById("m-tel")?.value||"",
+    assignedTo:vid,status:"novo",createdAt:TODAY(),
+    visitDate:null,firstSaleDate:null,noSaleReason:null,notes:"",
+    cadastrado:false,ruptura:false,history:[]
+  });
+  const v=DB.users.find(u=>u.id===vid);
+  logAct(session.id,`Lead "${fantasia}" criado → ${v?.name||"sem atribuição"}`);
+  closeModal(); render();
+}
+
+function updateLead(){
+  if(!editLead) return;
+  const l=editLead, role=session.role, d=TODAY();
+  const ns=document.getElementById("m-status")?.value;
+  const nv=document.getElementById("m-visit")?.value;
+  const nsa=document.getElementById("m-sale")?.value;
+  const nr=document.getElementById("m-noreason")?.value;
+  const nn=document.getElementById("m-notes")?.value;
+
+  if(role!=="vendedor"){
+    l.razao=document.getElementById("m-razao")?.value||l.razao;
+    l.fantasia=document.getElementById("m-fantasia")?.value||l.fantasia;
+    l.cnpj=document.getElementById("m-cnpj")?.value||l.cnpj;
+    l.cidade=document.getElementById("m-cidade")?.value||l.cidade;
+    l.telefone=document.getElementById("m-tel")?.value||l.telefone;
+    const nva=document.getElementById("m-vend-edit")?.value;
+    if(nva) l.assignedTo=parseInt(nva);
+  }
+  if(ns&&ns!==l.status){l.history.push({date:d,action:`Status → ${ns}`,user:session.name});logAct(session.id,`"${l.fantasia}" → ${ns}`);}
+  if(nv&&nv!==l.visitDate){l.history.push({date:d,action:`Visita registrada: ${nv}`,user:session.name});logAct(session.id,`Visita: "${l.fantasia}"`);}
+  if(nsa&&nsa!==l.firstSaleDate){l.history.push({date:d,action:`1ª venda: ${nsa}`,user:session.name});logAct(session.id,`1ª venda: "${l.fantasia}"`);}
+  if(nr&&nr!==l.noSaleReason){l.history.push({date:d,action:`Não venda: ${nr}`,user:session.name});}
+  const cadEl=document.getElementById("m-cad");
+  if(cadEl?.checked&&!l.cadastrado){l.cadastrado=true;l.history.push({date:d,action:"Cadastro confirmado",user:session.name});logAct(session.id,`Cadastro confirmado: "${l.fantasia}"`);}
+  l.status=ns||l.status;
+  if(nv) l.visitDate=nv;
+  if(nsa) l.firstSaleDate=nsa;
+  if(nr) l.noSaleReason=nr;
+  if(nn!==undefined) l.notes=nn;
+  logAct(session.id,`Lead "${l.fantasia}" atualizado`);
+  closeModal(); render();
+}
+
+// ── USUÁRIOS ──────────────────────────────────────────────────
+function openNewUser(){
+  showModal(`<h3>Novo usuário</h3>
+    <div class="g2">
+      <div class="frow"><label>Nome completo *</label><input id="u-name" placeholder="João Silva"></div>
+      <div class="frow"><label>E-mail *</label><input id="u-email" type="email" placeholder="joao@empresa.com"></div>
+    </div>
+    <div class="g2">
+      <div class="frow"><label>Senha *</label><input id="u-pass" type="password" placeholder="Mínimo 6 caracteres"></div>
+      <div class="frow"><label>Perfil</label><select id="u-role"><option value="vendedor">Vendedor</option><option value="gerente">Gerente</option><option value="admin">Admin</option></select></div>
+    </div>
+    <div class="fr" style="justify-content:flex-end;margin-top:6px">
+      <button onclick="closeModal()">Cancelar</button>
+      <button class="primary" onclick="saveUser()">Cadastrar</button>
+    </div>`);
+}
+
+function openEditUser(id){
+  editUser=DB.users.find(u=>u.id===id);
+  const u=editUser;
+  showModal(`<h3>Editar usuário</h3>
+    <div class="g2">
+      <div class="frow"><label>Nome</label><input id="u-name" value="${u.name}"></div>
+      <div class="frow"><label>E-mail</label><input id="u-email" type="email" value="${u.email}"></div>
+    </div>
+    <div class="g2">
+      <div class="frow"><label>Nova senha (em branco = manter)</label><input id="u-pass" type="password" placeholder="••••••"></div>
+      <div class="frow"><label>Perfil</label><select id="u-role"><option value="vendedor" ${u.role==="vendedor"?"selected":""}>Vendedor</option><option value="gerente" ${u.role==="gerente"?"selected":""}>Gerente</option><option value="admin" ${u.role==="admin"?"selected":""}>Admin</option></select></div>
+    </div>
+    <div class="frow"><label>Status</label><select id="u-active"><option value="1" ${u.active?"selected":""}>Ativo</option><option value="0" ${!u.active?"selected":""}>Inativo</option></select></div>
+    <div class="fr" style="justify-content:flex-end;margin-top:6px">
+      <button onclick="closeModal()">Cancelar</button>
+      <button class="primary" onclick="updateUser()">Salvar</button>
+    </div>`);
+}
+
+function saveUser(){
+  const name=(document.getElementById("u-name")?.value||"").trim();
+  const email=(document.getElementById("u-email")?.value||"").trim();
+  const pass=(document.getElementById("u-pass")?.value||"").trim();
+  const role=document.getElementById("u-role")?.value;
+  if(!name||!email||!pass){alert("Preencha todos os campos obrigatórios");return;}
+  if(pass.length<6){alert("Senha deve ter pelo menos 6 caracteres");return;}
+  if(DB.users.find(u=>u.email===email)){alert("E-mail já cadastrado");return;}
+  DB.users.push({id:DB.nextUserId++,name,email,pass,role,active:true,lastSeen:null});
+  logAct(session.id,`Usuário "${name}" (${role}) criado`);
+  closeModal(); render();
+}
+
+function updateUser(){
+  if(!editUser) return;
+  const u=editUser;
+  u.name=document.getElementById("u-name")?.value||u.name;
+  u.email=document.getElementById("u-email")?.value||u.email;
+  const p=document.getElementById("u-pass")?.value;
+  if(p&&p.length>=6) u.pass=p;
+  u.role=document.getElementById("u-role")?.value||u.role;
+  u.active=document.getElementById("u-active")?.value==="1";
+  logAct(session.id,`Usuário "${u.name}" editado`);
+  closeModal(); render();
+}
+
+// ── LOGIN / LOGOUT ────────────────────────────────────────────
+function doLogin(){
+  const e=(document.getElementById("le")?.value||"").trim();
+  const p=(document.getElementById("lp")?.value||"").trim();
+  const u=DB.users.find(u=>u.email===e&&u.pass===p&&u.active);
+  if(!u){document.getElementById("lerr").style.display="block";return;}
+  session=u; logAct(u.id,"Login realizado"); view="dashboard"; render();
+}
+
+function doLogout(){
+  logAct(session.id,"Logout realizado");
+  session=null; render();
+}
+
+function setView(v){view=v;render();}
+
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&modalOpen)closeModal();});
+render();
+</script>
+</body>
+</html>
